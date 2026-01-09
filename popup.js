@@ -43,21 +43,19 @@ function toggleSettings() {
 
 function loadSettings() {
   chrome.storage.local.get({
-    showFiveHour: true,
-    showSonnet: true,
-    showOverall: true
+    badgeMetric: 'five_hour'
   }, (settings) => {
-    document.getElementById('show-five-hour').checked = settings.showFiveHour;
-    document.getElementById('show-sonnet').checked = settings.showSonnet;
-    document.getElementById('show-overall').checked = settings.showOverall;
+    const radios = document.querySelectorAll('input[name="badge-metric"]');
+    radios.forEach(radio => {
+      radio.checked = (radio.value === settings.badgeMetric);
+    });
   });
 }
 
 function saveSettings() {
+  const selected = document.querySelector('input[name="badge-metric"]:checked');
   const settings = {
-    showFiveHour: document.getElementById('show-five-hour').checked,
-    showSonnet: document.getElementById('show-sonnet').checked,
-    showOverall: document.getElementById('show-overall').checked
+    badgeMetric: selected.value
   };
   
   chrome.storage.local.set(settings, () => {

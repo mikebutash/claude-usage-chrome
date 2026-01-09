@@ -49,7 +49,7 @@ async function fetchUsageData() {
     // Store in chrome.storage
     await chrome.storage.local.set({ usageData });
     
-    // Update badge and tooltip
+    // Update badge
     updateBadge(usageData);
     
     console.log('Usage data updated:', usageData);
@@ -71,50 +71,32 @@ async function fetchUsageData() {
   }
 }
 
-// Update extension badge and tooltip with multiple values
+// Update extension badge based on selected metric
 async function updateBadge(data) {
-  // Get display settings
+  // Get badge metric setting
   const settings = await chrome.storage.local.get({
-    showFiveHour: true,
-    showSonnet: true,
-    showOverall: true
+    badgeMetric: 'five_hour'
   });
   
-  // Collect values to display
-  const metrics = [];
-  let maxPercent = 0;
+  let percent = 0;
+  let label = '';
   
-  if (settings.showFiveHour && data.five_hour) {
-    const percent = Math.round(data.five_hour.utilization);
-    metrics.push({ label: '5-Hour', percent });
-    maxPercent = Math.max(maxPercent, percent);
+  // Get the selected metric
+  if (settings.badgeMetric === 'five_hour' && data.five_hour) {
+    percent = Math.round(data.five_hour.utilization);
+    label = '5-Hour';
+  } else if (settings.badgeMetric === 'sonnet' && data.seven_day_sonnet) {
+    percent = Math.round(data.seven_day_sonnet.utilization);
+    label = 'Sonnet';
+  } else if (settings.badgeMetric === 'overall' && data.seven_day) {
+    percent = Math.round(data.seven_day.utilization);
+    label = 'Overall';
   }
   
-  if (settings.showSonnet && data.seven_day_sonnet) {
-    const percent = Math.round(data.seven_day_sonnet.utilization);
-    metrics.push({ label: 'Sonnet', percent });
-    maxPercent = Math.max(maxPercent, percent);
-  }
-  
-  if (settings.showOverall && data.seven_day) {
-    const percent = Math.round(data.seven_day.utilization);
-    metrics.push({ label: 'Overall', percent });
-    maxPercent = Math.max(maxPercent, percent);
-  }
-  
-  if (metrics.length === 0) {
-    chrome.action.setBadgeText({ text: '' });
-    chrome.action.setTitle({ title: 'Claude Usage Tracker' });
-    return;
-  }
-  
-  // Set badge to show highest usage
-  chrome.action.setBadgeText({ text: maxPercent + '%' });
-  chrome.action.setBadgeBackgroundColor({ color: getColorForPercent(maxPercent) });
-  
-  // Set tooltip to show all metrics
-  const tooltip = metrics.map(m => `${m.label}: ${m.percent}%`).join('\n');
-  chrome.action.setTitle({ title: `Claude Usage\n${tooltip}` });
+  // Set badge
+  chrome.action.setBadgeText({ text: percent + '%' });
+  chrome.action.setBadgeBackgroundColor({ color: getColorForPercent(percent) });
+  chrome.action.setTitle({ title: `Claude Usage - ${label}: ${percent}%` });
 }
 
 // Get color based on usage percentage

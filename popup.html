@@ -19,23 +19,23 @@
     
     <!-- Settings Panel -->
     <div id="settings-panel" class="settings-panel hidden">
-      <h3>Badge Icon Display</h3>
-      <p class="settings-desc">Choose which metrics to show on the extension icon:</p>
+      <h3>Badge Display</h3>
+      <p class="settings-desc">Choose which metric to show on the extension badge:</p>
       <div class="setting-item">
         <label>
-          <input type="checkbox" id="show-five-hour" checked>
+          <input type="radio" name="badge-metric" value="five_hour" checked>
           <span>5-Hour Rate Limit</span>
         </label>
       </div>
       <div class="setting-item">
         <label>
-          <input type="checkbox" id="show-sonnet" checked>
+          <input type="radio" name="badge-metric" value="sonnet">
           <span>7-Day Sonnet Limit</span>
         </label>
       </div>
       <div class="setting-item">
         <label>
-          <input type="checkbox" id="show-overall" checked>
+          <input type="radio" name="badge-metric" value="overall">
           <span>7-Day Overall Limit</span>
         </label>
       </div>
