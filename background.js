@@ -2,7 +2,6 @@
 
 const USAGE_ENDPOINT = 'https://claude.ai/api/organizations/YOUR_ORG_ID/usage';
 const POLL_INTERVAL = 5; // minutes
-const DATA_FILE_PATH = 'claude-usage/stats.json';
 
 // Initialize on install
 chrome.runtime.onInstalled.addListener(() => {
@@ -50,11 +49,8 @@ async function fetchUsageData() {
     // Store in chrome.storage
     await chrome.storage.local.set({ usageData });
     
-    // Update badge with primary metric (Sonnet usage)
+    // Update badge with custom icon showing multiple metrics
     updateBadge(usageData);
-    
-    // Write to file for KDE widget
-    await writeToFile(usageData);
     
     console.log('Usage data updated:', usageData);
     
@@ -74,56 +70,98 @@ async function fetchUsageData() {
   }
 }
 
-// Update extension badge
-function updateBadge(data) {
-  // Primary metric: Sonnet 7-day usage
-  let text = '';
-  let color = '#4CAF50'; // Green
+// Update extension badge with custom icon showing multiple values
+async function updateBadge(data) {
+  // Get display settings
+  const settings = await chrome.storage.local.get({
+    showFiveHour: true,
+    showSonnet: true,
+    showOverall: true
+  });
   
-  if (data.seven_day_sonnet) {
-    const util = Math.round(data.seven_day_sonnet.utilization);
-    text = `${util}%`;
-    
-    // Color based on usage
-    if (util >= 90) {
-      color = '#F44336'; // Red
-    } else if (util >= 70) {
-      color = '#FF9800'; // Orange
-    } else if (util >= 50) {
-      color = '#FFC107'; // Yellow
-    }
-  } else if (data.seven_day) {
-    const util = Math.round(data.seven_day.utilization);
-    text = `${util}%`;
+  // Collect values to display
+  const values = [];
+  
+  if (settings.showFiveHour && data.five_hour) {
+    values.push({
+      label: '5h',
+      percent: Math.round(data.five_hour.utilization),
+      color: getColorForPercent(data.five_hour.utilization)
+    });
   }
   
-  chrome.action.setBadgeText({ text });
-  chrome.action.setBadgeBackgroundColor({ color });
+  if (settings.showSonnet && data.seven_day_sonnet) {
+    values.push({
+      label: 'S',
+      percent: Math.round(data.seven_day_sonnet.utilization),
+      color: getColorForPercent(data.seven_day_sonnet.utilization)
+    });
+  }
+  
+  if (settings.showOverall && data.seven_day) {
+    values.push({
+      label: '7d',
+      percent: Math.round(data.seven_day.utilization),
+      color: getColorForPercent(data.seven_day.utilization)
+    });
+  }
+  
+  // Draw custom icon
+  if (values.length > 0) {
+    drawCustomIcon(values);
+  } else {
+    // Reset to default icon if no values selected
+    chrome.action.setIcon({ path: 'icons/icon128.png' });
+  }
 }
 
-// Write data to file for external consumption (KDE widget)
-async function writeToFile(data) {
-  try {
-    // Create JSON string
-    const jsonString = JSON.stringify(data, null, 2);
+// Get color based on usage percentage
+function getColorForPercent(percent) {
+  if (percent >= 90) return '#F44336'; // Red
+  if (percent >= 70) return '#FF9800'; // Orange
+  if (percent >= 50) return '#FFC107'; // Yellow
+  return '#4CAF50'; // Green
+}
+
+// Draw custom icon with multiple values
+function drawCustomIcon(values) {
+  const canvas = new OffscreenCanvas(128, 128);
+  const ctx = canvas.getContext('2d');
+  
+  // Clear canvas
+  ctx.clearRect(0, 0, 128, 128);
+  
+  // Background circle
+  ctx.fillStyle = '#CC785C'; // Claude orange
+  ctx.beginPath();
+  ctx.arc(64, 64, 60, 0, 2 * Math.PI);
+  ctx.fill();
+  
+  // Calculate layout
+  const count = values.length;
+  const rowHeight = 100 / count;
+  const startY = 20;
+  
+  // Draw each value
+  values.forEach((val, idx) => {
+    const y = startY + (idx * rowHeight);
     
-    // Convert to data URL (works in service workers)
-    const dataUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonString);
+    // Value text (large)
+    ctx.fillStyle = val.color;
+    ctx.font = 'bold 32px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${val.percent}%`, 64, y + 10);
     
-    // Use Downloads API to write to Downloads folder
-    // Chrome will save to ~/Downloads/claude-usage/stats.json
-    await chrome.downloads.download({
-      url: dataUrl,
-      filename: DATA_FILE_PATH,
-      conflictAction: 'overwrite',
-      saveAs: false
-    });
-    
-    console.log('Data written to Downloads folder:', DATA_FILE_PATH);
-  } catch (error) {
-    console.error('Failed to write file:', error);
-    // Non-fatal - extension still works without file export
-  }
+    // Label text (small)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '16px Arial';
+    ctx.fillText(val.label, 64, y + 30);
+  });
+  
+  // Convert to ImageData and set as icon
+  const imageData = ctx.getImageData(0, 0, 128, 128);
+  chrome.action.setIcon({ imageData: imageData });
 }
 
 // Extract org ID from endpoint URL

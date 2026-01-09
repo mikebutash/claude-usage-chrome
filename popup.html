@@ -11,9 +11,35 @@
     <div class="header">
       <h1>Claude Usage</h1>
       <div class="header-controls">
+        <button id="settings-toggle" class="icon-btn" title="Settings">⚙️</button>
         <button id="theme-toggle" class="icon-btn" title="Toggle theme">🌙</button>
         <button id="refresh" class="icon-btn" title="Refresh now">↻</button>
       </div>
+    </div>
+    
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="settings-panel hidden">
+      <h3>Badge Icon Display</h3>
+      <p class="settings-desc">Choose which metrics to show on the extension icon:</p>
+      <div class="setting-item">
+        <label>
+          <input type="checkbox" id="show-five-hour" checked>
+          <span>5-Hour Rate Limit</span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>
+          <input type="checkbox" id="show-sonnet" checked>
+          <span>7-Day Sonnet Limit</span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>
+          <input type="checkbox" id="show-overall" checked>
+          <span>7-Day Overall Limit</span>
+        </label>
+      </div>
+      <button id="save-settings" class="save-btn">Save & Apply</button>
     </div>
     
     <div id="loading" class="loading">Loading...</div>

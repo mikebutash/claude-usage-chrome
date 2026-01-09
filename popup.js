@@ -5,7 +5,13 @@ let currentTheme = 'auto';
 
 document.addEventListener('DOMContentLoaded', () => {
   initializeTheme();
+  loadSettings();
   loadUsageData();
+  
+  // Settings toggle button
+  document.getElementById('settings-toggle').addEventListener('click', () => {
+    toggleSettings();
+  });
   
   // Theme toggle button
   document.getElementById('theme-toggle').addEventListener('click', () => {
@@ -23,10 +29,56 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('refresh').textContent = '↻';
     });
   });
+  
+  // Save settings button
+  document.getElementById('save-settings').addEventListener('click', () => {
+    saveSettings();
+  });
 });
 
+function toggleSettings() {
+  const panel = document.getElementById('settings-panel');
+  panel.classList.toggle('hidden');
+}
+
+function loadSettings() {
+  chrome.storage.local.get({
+    showFiveHour: true,
+    showSonnet: true,
+    showOverall: true
+  }, (settings) => {
+    document.getElementById('show-five-hour').checked = settings.showFiveHour;
+    document.getElementById('show-sonnet').checked = settings.showSonnet;
+    document.getElementById('show-overall').checked = settings.showOverall;
+  });
+}
+
+function saveSettings() {
+  const settings = {
+    showFiveHour: document.getElementById('show-five-hour').checked,
+    showSonnet: document.getElementById('show-sonnet').checked,
+    showOverall: document.getElementById('show-overall').checked
+  };
+  
+  chrome.storage.local.set(settings, () => {
+    // Trigger badge update
+    chrome.runtime.sendMessage({ action: 'refresh' });
+    
+    // Show feedback
+    const btn = document.getElementById('save-settings');
+    const originalText = btn.textContent;
+    btn.textContent = '✓ Saved!';
+    btn.style.background = '#4CAF50';
+    
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.style.background = '';
+      toggleSettings();
+    }, 1000);
+  });
+}
+
 function initializeTheme() {
-  // Load saved theme preference
   chrome.storage.local.get(['theme'], (result) => {
     currentTheme = result.theme || 'auto';
     applyTheme();
@@ -34,7 +86,6 @@ function initializeTheme() {
 }
 
 function toggleTheme() {
-  // Cycle through: auto -> light -> dark -> auto
   if (currentTheme === 'auto') {
     currentTheme = 'light';
   } else if (currentTheme === 'light') {
@@ -43,7 +94,6 @@ function toggleTheme() {
     currentTheme = 'auto';
   }
   
-  // Save preference
   chrome.storage.local.set({ theme: currentTheme });
   applyTheme();
 }
@@ -52,24 +102,21 @@ function applyTheme() {
   const body = document.body;
   const themeBtn = document.getElementById('theme-toggle');
   
-  // Remove existing theme classes
   body.classList.remove('light-theme', 'dark-theme');
   
   if (currentTheme === 'auto') {
-    // Use system preference
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     body.classList.add(prefersDark ? 'dark-theme' : 'light-theme');
-    themeBtn.textContent = '🌓'; // Half moon for auto
+    themeBtn.textContent = '🌓';
   } else if (currentTheme === 'light') {
     body.classList.add('light-theme');
-    themeBtn.textContent = '☀️'; // Sun for light
+    themeBtn.textContent = '☀️';
   } else {
     body.classList.add('dark-theme');
-    themeBtn.textContent = '🌙'; // Moon for dark
+    themeBtn.textContent = '🌙';
   }
 }
 
-// Listen for system theme changes when in auto mode
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   if (currentTheme === 'auto') {
     applyTheme();
@@ -106,7 +153,6 @@ function loadUsageData() {
 }
 
 function displayUsageData(data) {
-  // 5-Hour Limit
   if (data.five_hour) {
     updateUsageSection(
       'five-hour',
@@ -115,7 +161,6 @@ function displayUsageData(data) {
     );
   }
   
-  // 7-Day Sonnet
   if (data.seven_day_sonnet) {
     updateUsageSection(
       'sonnet',
@@ -124,7 +169,6 @@ function displayUsageData(data) {
     );
   }
   
-  // 7-Day Overall
   if (data.seven_day) {
     updateUsageSection(
       'overall',
@@ -133,7 +177,6 @@ function displayUsageData(data) {
     );
   }
   
-  // 7-Day Opus (if available)
   if (data.seven_day_opus) {
     document.getElementById('opus-section').classList.remove('hidden');
     updateUsageSection(
@@ -143,7 +186,6 @@ function displayUsageData(data) {
     );
   }
   
-  // Last updated
   if (data.last_updated) {
     const date = new Date(data.last_updated);
     document.getElementById('last-updated').textContent = 
@@ -157,15 +199,12 @@ function updateUsageSection(prefix, utilization, resetsAt) {
   const percentSpan = document.getElementById(`${prefix}-percent`);
   const resetSpan = document.getElementById(`${prefix}-reset`);
   
-  // Update bar
   bar.style.width = `${percent}%`;
   bar.className = 'usage-bar ' + getUsageClass(percent);
   
-  // Update percentage
   percentSpan.textContent = `${percent}%`;
   percentSpan.className = 'usage-percent ' + getUsageClass(percent);
   
-  // Update reset time
   if (resetsAt) {
     const resetDate = new Date(resetsAt);
     const timeUntil = getTimeUntil(resetDate);
@@ -205,15 +244,14 @@ function formatTime(date) {
   const now = new Date();
   const diff = now - date;
   
-  if (diff < 60000) { // Less than 1 minute
+  if (diff < 60000) {
     return 'just now';
   }
   
-  if (diff < 3600000) { // Less than 1 hour
+  if (diff < 3600000) {
     const mins = Math.floor(diff / 60000);
     return `${mins} min${mins > 1 ? 's' : ''} ago`;
   }
   
-  // Format as time
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }

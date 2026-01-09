@@ -297,3 +297,73 @@ body.dark-theme ::-webkit-scrollbar-thumb {
 body.dark-theme ::-webkit-scrollbar-thumb:hover {
   background: #606060;
 }
+
+/* Settings Panel */
+.settings-panel {
+  padding: 16px;
+  border-bottom: 1px solid;
+  margin-bottom: 16px;
+}
+
+body.light-theme .settings-panel {
+  background: #f9f9f9;
+  border-color: #e0e0e0;
+}
+
+body.dark-theme .settings-panel {
+  background: #252525;
+  border-color: #404040;
+}
+
+.settings-panel h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.settings-desc {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 12px;
+}
+
+.setting-item {
+  margin-bottom: 10px;
+}
+
+.setting-item label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.setting-item input[type="checkbox"] {
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+.save-btn {
+  width: 100%;
+  padding: 8px;
+  background: #CC785C;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 12px;
+}
+
+.save-btn:hover {
+  background: #b36849;
+}
+
+.save-btn:active {
+  background: #9a5838;
+}
