@@ -104,22 +104,19 @@ function updateBadge(data) {
 // Write data to file for external consumption (KDE widget)
 async function writeToFile(data) {
   try {
-    // Create JSON blob
+    // Create JSON string
     const jsonString = JSON.stringify(data, null, 2);
-    const blob = new Blob([jsonString], { type: 'application/json' });
+    
+    // Convert to data URL (works in service workers)
+    const dataUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonString);
     
     // Use Downloads API to write to home directory
-    // Note: This will trigger a download, but we'll use a specific path
-    const url = URL.createObjectURL(blob);
-    
     await chrome.downloads.download({
-      url: url,
+      url: dataUrl,
       filename: DATA_FILE_PATH,
       conflictAction: 'overwrite',
       saveAs: false
     });
-    
-    URL.revokeObjectURL(url);
     
     console.log('Data written to:', DATA_FILE_PATH);
   } catch (error) {
