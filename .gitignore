@@ -1,0 +1,21 @@
+# Editor files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+*~
+
+# Build artifacts
+*.zip
+*.tar.gz
+dist/
+build/
+
+# Node modules (if we add build tools later)
+node_modules/

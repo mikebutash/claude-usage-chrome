@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Usage</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Claude Usage</h1>
+      <div class="header-controls">
+        <button id="theme-toggle" class="icon-btn" title="Toggle theme">🌙</button>
+        <button id="refresh" class="icon-btn" title="Refresh now">↻</button>
+      </div>
+    </div>
+    
+    <div id="loading" class="loading">Loading...</div>
+    <div id="error" class="error hidden"></div>
+    
+    <div id="content" class="hidden">
+      <!-- 5-Hour Limit -->
+      <div class="usage-section">
+        <h2>5-Hour Rate Limit</h2>
+        <div class="usage-bar-container">
+          <div id="five-hour-bar" class="usage-bar"></div>
+        </div>
+        <div class="usage-details">
+          <span id="five-hour-percent" class="usage-percent">0%</span>
+          <span id="five-hour-reset" class="reset-time">Resets: --</span>
+        </div>
+      </div>
+      
+      <!-- 7-Day Sonnet -->
+      <div class="usage-section">
+        <h2>7-Day Sonnet Limit</h2>
+        <div class="usage-bar-container">
+          <div id="sonnet-bar" class="usage-bar"></div>
+        </div>
+        <div class="usage-details">
+          <span id="sonnet-percent" class="usage-percent">0%</span>
+          <span id="sonnet-reset" class="reset-time">Resets: --</span>
+        </div>
+      </div>
+      
+      <!-- 7-Day Overall -->
+      <div class="usage-section">
+        <h2>7-Day Overall Limit</h2>
+        <div class="usage-bar-container">
+          <div id="overall-bar" class="usage-bar"></div>
+        </div>
+        <div class="usage-details">
+          <span id="overall-percent" class="usage-percent">0%</span>
+          <span id="overall-reset" class="reset-time">Resets: --</span>
+        </div>
+      </div>
+      
+      <!-- 7-Day Opus (if available) -->
+      <div id="opus-section" class="usage-section hidden">
+        <h2>7-Day Opus Limit</h2>
+        <div class="usage-bar-container">
+          <div id="opus-bar" class="usage-bar"></div>
+        </div>
+        <div class="usage-details">
+          <span id="opus-percent" class="usage-percent">0%</span>
+          <span id="opus-reset" class="reset-time">Resets: --</span>
+        </div>
+      </div>
+      
+      <div class="footer">
+        <span id="last-updated">Last updated: --</span>
+      </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
