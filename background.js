@@ -2,7 +2,7 @@
 
 const USAGE_ENDPOINT = 'https://claude.ai/api/organizations/YOUR_ORG_ID/usage';
 const POLL_INTERVAL = 5; // minutes
-const DATA_FILE_PATH = '.local/share/claude-usage/stats.json';
+const DATA_FILE_PATH = 'claude-usage/stats.json';
 
 // Initialize on install
 chrome.runtime.onInstalled.addListener(() => {
@@ -110,7 +110,8 @@ async function writeToFile(data) {
     // Convert to data URL (works in service workers)
     const dataUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonString);
     
-    // Use Downloads API to write to home directory
+    // Use Downloads API to write to Downloads folder
+    // Chrome will save to ~/Downloads/claude-usage/stats.json
     await chrome.downloads.download({
       url: dataUrl,
       filename: DATA_FILE_PATH,
@@ -118,7 +119,7 @@ async function writeToFile(data) {
       saveAs: false
     });
     
-    console.log('Data written to:', DATA_FILE_PATH);
+    console.log('Data written to Downloads folder:', DATA_FILE_PATH);
   } catch (error) {
     console.error('Failed to write file:', error);
     // Non-fatal - extension still works without file export
