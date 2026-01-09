@@ -49,7 +49,7 @@ async function fetchUsageData() {
     // Store in chrome.storage
     await chrome.storage.local.set({ usageData });
     
-    // Update badge with custom icon showing multiple metrics
+    // Update badge and tooltip
     updateBadge(usageData);
     
     console.log('Usage data updated:', usageData);
@@ -67,10 +67,11 @@ async function fetchUsageData() {
     // Show error badge
     chrome.action.setBadgeText({ text: '!' });
     chrome.action.setBadgeBackgroundColor({ color: '#FF0000' });
+    chrome.action.setTitle({ title: 'Error fetching usage data' });
   }
 }
 
-// Update extension badge with custom icon showing multiple values
+// Update extension badge and tooltip with multiple values
 async function updateBadge(data) {
   // Get display settings
   const settings = await chrome.storage.local.get({
@@ -80,39 +81,40 @@ async function updateBadge(data) {
   });
   
   // Collect values to display
-  const values = [];
+  const metrics = [];
+  let maxPercent = 0;
   
   if (settings.showFiveHour && data.five_hour) {
-    values.push({
-      label: '5h',
-      percent: Math.round(data.five_hour.utilization),
-      color: getColorForPercent(data.five_hour.utilization)
-    });
+    const percent = Math.round(data.five_hour.utilization);
+    metrics.push({ label: '5-Hour', percent });
+    maxPercent = Math.max(maxPercent, percent);
   }
   
   if (settings.showSonnet && data.seven_day_sonnet) {
-    values.push({
-      label: 'S',
-      percent: Math.round(data.seven_day_sonnet.utilization),
-      color: getColorForPercent(data.seven_day_sonnet.utilization)
-    });
+    const percent = Math.round(data.seven_day_sonnet.utilization);
+    metrics.push({ label: 'Sonnet', percent });
+    maxPercent = Math.max(maxPercent, percent);
   }
   
   if (settings.showOverall && data.seven_day) {
-    values.push({
-      label: '7d',
-      percent: Math.round(data.seven_day.utilization),
-      color: getColorForPercent(data.seven_day.utilization)
-    });
+    const percent = Math.round(data.seven_day.utilization);
+    metrics.push({ label: 'Overall', percent });
+    maxPercent = Math.max(maxPercent, percent);
   }
   
-  // Draw custom icon
-  if (values.length > 0) {
-    drawCustomIcon(values);
-  } else {
-    // Reset to default icon if no values selected
-    chrome.action.setIcon({ path: 'icons/icon128.png' });
+  if (metrics.length === 0) {
+    chrome.action.setBadgeText({ text: '' });
+    chrome.action.setTitle({ title: 'Claude Usage Tracker' });
+    return;
   }
+  
+  // Set badge to show highest usage
+  chrome.action.setBadgeText({ text: maxPercent + '%' });
+  chrome.action.setBadgeBackgroundColor({ color: getColorForPercent(maxPercent) });
+  
+  // Set tooltip to show all metrics
+  const tooltip = metrics.map(m => `${m.label}: ${m.percent}%`).join('\n');
+  chrome.action.setTitle({ title: `Claude Usage\n${tooltip}` });
 }
 
 // Get color based on usage percentage
@@ -121,47 +123,6 @@ function getColorForPercent(percent) {
   if (percent >= 70) return '#FF9800'; // Orange
   if (percent >= 50) return '#FFC107'; // Yellow
   return '#4CAF50'; // Green
-}
-
-// Draw custom icon with multiple values
-function drawCustomIcon(values) {
-  const canvas = new OffscreenCanvas(128, 128);
-  const ctx = canvas.getContext('2d');
-  
-  // Clear canvas
-  ctx.clearRect(0, 0, 128, 128);
-  
-  // Background circle
-  ctx.fillStyle = '#CC785C'; // Claude orange
-  ctx.beginPath();
-  ctx.arc(64, 64, 60, 0, 2 * Math.PI);
-  ctx.fill();
-  
-  // Calculate layout
-  const count = values.length;
-  const rowHeight = 100 / count;
-  const startY = 20;
-  
-  // Draw each value
-  values.forEach((val, idx) => {
-    const y = startY + (idx * rowHeight);
-    
-    // Value text (large)
-    ctx.fillStyle = val.color;
-    ctx.font = 'bold 32px Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(`${val.percent}%`, 64, y + 10);
-    
-    // Label text (small)
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '16px Arial';
-    ctx.fillText(val.label, 64, y + 30);
-  });
-  
-  // Convert to ImageData and set as icon
-  const imageData = ctx.getImageData(0, 0, 128, 128);
-  chrome.action.setIcon({ imageData: imageData });
 }
 
 // Extract org ID from endpoint URL
