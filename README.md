@@ -94,17 +94,8 @@ Edit `background.js` to customize:
 
 - **POLL_INTERVAL**: Polling frequency (default: 5 minutes)
 - **DATA_FILE_PATH**: Export file location (default: `.local/share/claude-usage/stats.json`)
-- **USAGE_ENDPOINT**: API endpoint (update if you have multiple orgs)
 
-### Multiple Organizations
-
-If you have multiple Claude organizations, find your org ID:
-
-1. Open https://claude.ai
-2. Open DevTools (F12) → Network tab
-3. Refresh and look for the `/api/organizations/.../usage` request
-4. Copy your organization ID from the URL
-5. Update `USAGE_ENDPOINT` in `background.js`
+The extension automatically discovers your organization ID from the Claude API — no manual configuration required. If you have multiple organizations, it uses the first one returned.
 
 ## Troubleshooting
 
@@ -117,7 +108,6 @@ You're not authenticated. Visit https://claude.ai and log in, then reload the ex
 1. Ensure you're logged into claude.ai
 2. Click the refresh button in the popup
 3. Check the browser console (F12) for errors
-4. Verify the org ID in `background.js` matches your account
 
 ### File not being exported
 

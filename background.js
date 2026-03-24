@@ -1,9 +1,31 @@
 // Background service worker for Claude usage tracking
 
-// Replace YOUR_ORG_ID with your Claude organization ID.
-// Find it via DevTools on claude.ai → Network tab → look for /api/organizations/.../usage
-const USAGE_ENDPOINT = 'https://claude.ai/api/organizations/YOUR_ORG_ID/usage';
+const ORGS_ENDPOINT = 'https://claude.ai/api/organizations';
 const POLL_INTERVAL = 5; // minutes
+
+async function getOrgId() {
+  // Return cached org ID if available
+  const stored = await chrome.storage.local.get({ orgId: null });
+  if (stored.orgId) return stored.orgId;
+
+  const response = await fetch(ORGS_ENDPOINT, {
+    credentials: 'include',
+    headers: { 'Accept': 'application/json' }
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch organizations: HTTP ${response.status}`);
+  }
+
+  const orgs = await response.json();
+  if (!orgs || orgs.length === 0) {
+    throw new Error('No Claude organizations found. Please log in at claude.ai.');
+  }
+
+  const orgId = orgs[0].uuid;
+  await chrome.storage.local.set({ orgId });
+  return orgId;
+}
 
 // Initialize on install
 chrome.runtime.onInstalled.addListener(() => {
@@ -27,25 +49,26 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 async function fetchUsageData() {
   try {
     console.log('Fetching Claude usage data...');
-    
-    const response = await fetch(USAGE_ENDPOINT, {
-      credentials: 'include', // Include cookies
-      headers: {
-        'Accept': 'application/json'
-      }
+
+    const orgId = await getOrgId();
+    const usageEndpoint = `https://claude.ai/api/organizations/${orgId}/usage`;
+
+    const response = await fetch(usageEndpoint, {
+      credentials: 'include',
+      headers: { 'Accept': 'application/json' }
     });
-    
+
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
-    
+
     const data = await response.json();
-    
+
     // Add timestamp
     const usageData = {
       ...data,
       last_updated: new Date().toISOString(),
-      organization_id: extractOrgId(USAGE_ENDPOINT)
+      organization_id: orgId
     };
     
     // Store in chrome.storage
@@ -107,12 +130,6 @@ function getColorForPercent(percent) {
   if (percent >= 70) return '#FF9800'; // Orange
   if (percent >= 50) return '#FFC107'; // Yellow
   return '#4CAF50'; // Green
-}
-
-// Extract org ID from endpoint URL
-function extractOrgId(url) {
-  const match = url.match(/organizations\/([^\/]+)/);
-  return match ? match[1] : null;
 }
 
 // Handle messages from popup
