@@ -1,5 +1,7 @@
 // Background service worker for Claude usage tracking
 
+// Replace YOUR_ORG_ID with your Claude organization ID.
+// Find it via DevTools on claude.ai → Network tab → look for /api/organizations/.../usage
 const USAGE_ENDPOINT = 'https://claude.ai/api/organizations/YOUR_ORG_ID/usage';
 const POLL_INTERVAL = 5; // minutes
 
