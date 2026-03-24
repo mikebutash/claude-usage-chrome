@@ -73,6 +73,11 @@ body.light-theme .loading {
   color: #666;
 }
 
+body.light-theme .plan-badge {
+  background: #f5ede8;
+  color: #8b4513;
+}
+
 /* Dark theme */
 body.dark-theme {
   color: #e0e0e0;
@@ -131,6 +136,11 @@ body.dark-theme .loading {
   color: #999;
 }
 
+body.dark-theme .plan-badge {
+  background: #3a2218;
+  color: #cc9070;
+}
+
 /* Common styles */
 .container {
   padding: 16px;
@@ -152,6 +162,17 @@ body.dark-theme .loading {
 h1 {
   font-size: 18px;
   font-weight: 600;
+}
+
+.plan-badge {
+  text-align: center;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
 }
 
 .icon-btn {

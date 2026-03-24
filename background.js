@@ -3,10 +3,10 @@
 const ORGS_ENDPOINT = 'https://claude.ai/api/organizations';
 const POLL_INTERVAL = 5; // minutes
 
-async function getOrgId() {
-  // Return cached org ID if available
-  const stored = await chrome.storage.local.get({ orgId: null });
-  if (stored.orgId) return stored.orgId;
+async function getOrgInfo() {
+  // Return cached info if available
+  const stored = await chrome.storage.local.get({ orgId: null, planType: null });
+  if (stored.orgId) return { orgId: stored.orgId, planType: stored.planType };
 
   const response = await fetch(ORGS_ENDPOINT, {
     credentials: 'include',
@@ -22,9 +22,12 @@ async function getOrgId() {
     throw new Error('No Claude organizations found. Please log in at claude.ai.');
   }
 
-  const orgId = orgs[0].uuid;
-  await chrome.storage.local.set({ orgId });
-  return orgId;
+  const org = orgs[0];
+  const orgId = org.uuid;
+  // Try the most common field names Claude uses for plan/tier
+  const planType = org.plan_type || org.billing_type || org.plan?.type || null;
+  await chrome.storage.local.set({ orgId, planType });
+  return { orgId, planType };
 }
 
 // Initialize on install
@@ -50,7 +53,7 @@ async function fetchUsageData() {
   try {
     console.log('Fetching Claude usage data...');
 
-    const orgId = await getOrgId();
+    const { orgId, planType } = await getOrgInfo();
     const usageEndpoint = `https://claude.ai/api/organizations/${orgId}/usage`;
 
     const response = await fetch(usageEndpoint, {
@@ -68,7 +71,8 @@ async function fetchUsageData() {
     const usageData = {
       ...data,
       last_updated: new Date().toISOString(),
-      organization_id: orgId
+      organization_id: orgId,
+      plan_type: planType
     };
     
     // Store in chrome.storage

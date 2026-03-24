@@ -151,6 +151,12 @@ function loadUsageData() {
 }
 
 function displayUsageData(data) {
+  if (data.plan_type) {
+    const planBadge = document.getElementById('plan-type');
+    planBadge.textContent = `Plan: ${data.plan_type.toUpperCase()}`;
+    planBadge.className = 'plan-badge ' + data.plan_type;
+  }
+
   if (data.five_hour) {
     updateUsageSection(
       'five-hour',
