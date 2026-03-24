@@ -24,10 +24,23 @@ async function getOrgInfo() {
 
   const org = orgs[0];
   const orgId = org.uuid;
-  // Try the most common field names Claude uses for plan/tier
-  const planType = org.plan_type || org.billing_type || org.plan?.type || null;
+  const planType = parsePlanType(org.capabilities || []);
   await chrome.storage.local.set({ orgId, planType });
   return { orgId, planType };
+}
+
+function parsePlanType(capabilities) {
+  const planMap = {
+    'claude_pro':        'Pro',
+    'claude_team':       'Team',
+    'claude_enterprise': 'Enterprise',
+    'max5x':             'Max 5x',
+    'max20x':            'Max 20x',
+  };
+  for (const cap of capabilities) {
+    if (planMap[cap]) return planMap[cap];
+  }
+  return 'Free';
 }
 
 // Initialize on install
