@@ -30,7 +30,7 @@ async function getOrgInfo() {
 }
 
 function parsePlanType(capabilities) {
-  const planCap = capabilities.find(c => /pro|team|ent|max/i.test(c));
+  const planCap = capabilities.find(c => /^claude_/i.test(c) && c !== 'claude_ai');
   if (!planCap) return 'Free';
   const name = planCap.replace(/^claude_/i, '');
   return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
