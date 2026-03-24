@@ -30,17 +30,10 @@ async function getOrgInfo() {
 }
 
 function parsePlanType(capabilities) {
-  const planMap = {
-    'claude_pro':        'Pro',
-    'claude_team':       'Team',
-    'claude_enterprise': 'Enterprise',
-    'max5x':             'Max 5x',
-    'max20x':            'Max 20x',
-  };
-  for (const cap of capabilities) {
-    if (planMap[cap]) return planMap[cap];
-  }
-  return 'Free';
+  const planCap = capabilities.find(c => /pro|team|ent|max/i.test(c));
+  if (!planCap) return 'Free';
+  const name = planCap.replace(/^claude_/i, '');
+  return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
 }
 
 // Initialize on install
